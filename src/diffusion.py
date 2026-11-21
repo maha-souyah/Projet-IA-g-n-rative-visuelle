@@ -33,3 +33,14 @@ class GaussianDiffusion:
         self.alphas_cumprod = f32(ac)
         self.sqrt_ac = f32(ac.sqrt())
         self.sqrt_1m_ac = f32((1 - ac).sqrt())
+
+    @staticmethod
+    def _extract(a, t):
+        """Coefficient du pas t de chaque image, mis en forme (B, 1, 1, 1)."""
+        return a[t].view(-1, 1, 1, 1)
+
+    def q_sample(self, x0, t, noise=None):
+        """Bruitage direct : x_t = sqrt(alpha_barre_t) x0 + sqrt(1 - alpha_barre_t) eps"""
+        if noise is None:
+            noise = torch.randn_like(x0)
+        return self._extract(self.sqrt_ac, t) * x0 + self._extract(self.sqrt_1m_ac, t) * noise
