@@ -16,3 +16,20 @@ def make_beta_schedule(kind, timesteps):
         betas = 1 - ac[1:] / ac[:-1]
         return betas.clamp(0, 0.999)
     raise ValueError(f"Planning inconnu : {kind}")
+
+
+class GaussianDiffusion:
+    def __init__(self, timesteps=1000, schedule="cosine", device="cpu"):
+        self.T = timesteps
+        self.device = torch.device(device)
+        betas = make_beta_schedule(schedule, timesteps)
+        alphas = 1 - betas
+        ac = torch.cumprod(alphas, dim=0)  # alpha_barre_t
+
+        def f32(x):
+            return x.float().to(self.device)
+
+        self.betas = f32(betas)
+        self.alphas_cumprod = f32(ac)
+        self.sqrt_ac = f32(ac.sqrt())
+        self.sqrt_1m_ac = f32((1 - ac).sqrt())
