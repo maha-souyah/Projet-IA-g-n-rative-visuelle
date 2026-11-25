@@ -42,7 +42,9 @@ def build_model(cfg):
 
 def build_diffusion(cfg, device):
     d = cfg.get("diffusion", {})
-    return GaussianDiffusion(d.get("timesteps", 1000), d.get("schedule", "cosine"), device)
+    info = get_info(cfg["data"]["dataset"])
+    return GaussianDiffusion(d.get("timesteps", 1000), d.get("schedule", "cosine"), device,
+                             image_shape=(info.channels, info.image_size, info.image_size))
 
 
 def diffusion_loss(model, diffusion, x0, y, p_uncond=0.1):
