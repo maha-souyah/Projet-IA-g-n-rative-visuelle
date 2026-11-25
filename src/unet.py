@@ -38,3 +38,42 @@ class ConditionEmbedding(nn.Module):
         if y is None:
             y = torch.full_like(t, self.null_class)
         return emb + self.class_emb(y)
+
+
+def _norm(ch):
+    return nn.GroupNorm(min(8, ch), ch)
+
+
+class ResBlock(nn.Module):
+    """Bloc résiduel : deux convolutions, le conditionnement est ajouté entre les deux."""
+
+    def __init__(self, in_ch, out_ch, emb_dim, dropout=0.1):
+        super().__init__()
+        self.norm1 = _norm(in_ch)
+        self.conv1 = nn.Conv2d(in_ch, out_ch, 3, padding=1)
+        self.emb_proj = nn.Linear(emb_dim, out_ch)
+        self.norm2 = _norm(out_ch)
+        self.dropout = nn.Dropout(dropout)
+        self.conv2 = nn.Conv2d(out_ch, out_ch, 3, padding=1)
+        self.skip = nn.Conv2d(in_ch, out_ch, 1) if in_ch != out_ch else nn.Identity()
+
+    def forward(self, x, emb):
+        h = self.conv1(F.silu(self.norm1(x)))
+        h = h + self.emb_proj(F.silu(emb))[:, :, None, None]
+        h = self.conv2(self.dropout(F.silu(self.norm2(h))))
+        return h + self.skip(x)
+
+
+class AttentionBlock(nn.Module):
+    """Auto-attention sur les positions de la carte de caractéristiques."""
+
+    def __init__(self, ch, heads=4):
+        super().__init__()
+        self.norm = _norm(ch)
+        self.attn = nn.MultiheadAttention(ch, heads, batch_first=True)
+
+    def forward(self, x):
+        b, c, h, w = x.shape
+        seq = self.norm(x).flatten(2).transpose(1, 2)  # (B, H*W, C)
+        out, _ = self.attn(seq, seq, seq, need_weights=False)
+        return x + out.transpose(1, 2).reshape(b, c, h, w)
