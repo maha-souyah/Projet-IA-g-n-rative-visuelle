@@ -2,14 +2,20 @@
 
     python -m src.train --config configs/fashion_small.yaml
 """
+import argparse
 import copy
+import json
+import os
+import time
 
 import torch
 import torch.nn.functional as F
+from torch.utils.data import DataLoader
 
-from src.data import get_info
+from src.data import get_dataset, get_info
 from src.diffusion import GaussianDiffusion
-from src.unet import UNet
+from src.unet import UNet, count_parameters
+from src.utils import get_device, load_config, set_seed
 
 
 def trained_classes(cfg):
@@ -67,3 +73,94 @@ class EMA:
             e.lerp_(p, 1 - self.decay)
         for e, b in zip(self.model.buffers(), model.buffers()):
             e.copy_(b)
+
+
+def gpu_memory_mb(device):
+    """Pic de mémoire GPU alloué depuis le début de l'entraînement, en Mo."""
+    if device.type != "cuda":
+        return None
+    return round(torch.cuda.max_memory_allocated(device) / 2**20, 1)
+
+
+def save_checkpoint(path, model, ema, opt, cfg, epoch, step):
+    torch.save({
+        "model": model.state_dict(), "ema": ema.model.state_dict(), "optimizer": opt.state_dict(),
+        "config": cfg, "epoch": epoch, "step": step,
+    }, path)
+
+
+def train(cfg, device):
+    t_cfg, d_cfg = cfg.get("train", {}), cfg["data"]
+    seed = cfg.get("seed", 0)
+    set_seed(seed)
+
+    ds = get_dataset(d_cfg["dataset"], d_cfg.get("root", "data/raw"), train=True,
+                     classes=trained_classes(cfg), max_images=d_cfg.get("max_images"),
+                     seed=seed, augment=d_cfg.get("augment", False))
+    loader = DataLoader(ds, batch_size=t_cfg.get("batch_size", 128), shuffle=True, drop_last=True,
+                        num_workers=t_cfg.get("num_workers", 2), pin_memory=device.type == "cuda")
+
+    model = build_model(cfg).to(device)
+    diffusion = build_diffusion(cfg, device)
+    ema = EMA(model, t_cfg.get("ema_decay", 0.999))
+    opt = torch.optim.AdamW(model.parameters(), lr=t_cfg.get("lr", 2e-4),
+                            weight_decay=t_cfg.get("weight_decay", 0.0))
+    p_uncond = t_cfg.get("p_uncond", 0.1)
+    grad_clip = t_cfg.get("grad_clip", 1.0)
+
+    out_dir = os.path.join(t_cfg.get("out_dir", "checkpoints"), cfg.get("experiment", "exp"))
+    os.makedirs(out_dir, exist_ok=True)
+    max_seconds = t_cfg.get("max_minutes", 60) * 60
+    epochs = t_cfg.get("epochs", 50)
+    print(f"{len(ds)} images, {count_parameters(model) / 1e6:.2f} M paramètres, appareil : {device}")
+
+    if device.type == "cuda":
+        torch.cuda.reset_peak_memory_stats(device)
+    history, step, start, out_of_time = [], 0, time.time(), False
+    for epoch in range(1, epochs + 1):
+        model.train()
+        total, n = torch.zeros((), device=device), 0
+        for x0, y in loader:
+            x0, y = x0.to(device, non_blocking=True), y.to(device, non_blocking=True)
+            loss = diffusion_loss(model, diffusion, x0, y, p_uncond)
+            opt.zero_grad(set_to_none=True)
+            loss.backward()
+            if grad_clip:
+                torch.nn.utils.clip_grad_norm_(model.parameters(), grad_clip)
+            opt.step()
+            ema.update(model)
+            total += loss.detach()
+            n += 1
+            step += 1
+            if time.time() - start > max_seconds:
+                out_of_time = True
+                break
+
+        entry = {"epoch": epoch, "step": step, "loss": round(total.item() / max(n, 1), 5),
+                 "minutes": round((time.time() - start) / 60, 2), "gpu_mem_mb": gpu_memory_mb(device)}
+        history.append(entry)
+        print(f"époque {epoch:3d} | perte {entry['loss']:.4f} | {entry['minutes']:.1f} min"
+              + (f" | GPU {entry['gpu_mem_mb']} Mo" if entry["gpu_mem_mb"] is not None else ""))
+        save_checkpoint(os.path.join(out_dir, "last.pt"), model, ema, opt, cfg, epoch, step)
+        with open(os.path.join(out_dir, "history.json"), "w", encoding="utf-8") as f:
+            json.dump(history, f, indent=1)
+        if out_of_time:
+            print(f"Limite de temps atteinte ({t_cfg.get('max_minutes', 60)} min) : arrêt.")
+            break
+    return model, ema, history
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--config", required=True)
+    p.add_argument("--device", default="auto")
+    p.add_argument("--max-minutes", type=float, help="remplace train.max_minutes de la config")
+    a = p.parse_args()
+    cfg = load_config(a.config)
+    if a.max_minutes is not None:
+        cfg.setdefault("train", {})["max_minutes"] = a.max_minutes
+    train(cfg, get_device(a.device))
+
+
+if __name__ == "__main__":
+    main()
