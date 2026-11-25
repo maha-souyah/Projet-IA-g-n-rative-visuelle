@@ -77,3 +77,100 @@ class AttentionBlock(nn.Module):
         seq = self.norm(x).flatten(2).transpose(1, 2)  # (B, H*W, C)
         out, _ = self.attn(seq, seq, seq, need_weights=False)
         return x + out.transpose(1, 2).reshape(b, c, h, w)
+
+
+class Downsample(nn.Module):
+    def __init__(self, ch):
+        super().__init__()
+        self.conv = nn.Conv2d(ch, ch, 3, stride=2, padding=1)
+
+    def forward(self, x):
+        return self.conv(x)
+
+
+class Upsample(nn.Module):
+    def __init__(self, ch):
+        super().__init__()
+        self.conv = nn.Conv2d(ch, ch, 3, padding=1)
+
+    def forward(self, x):
+        return self.conv(F.interpolate(x, scale_factor=2, mode="nearest"))
+
+
+class UNet(nn.Module):
+    """U-Net compact : prédit le bruit eps à partir de (x_t, t, y).
+
+    Avec les réglages par défaut, une image 28x28 passe par les résolutions
+    28 -> 14 -> 7 (et 32 -> 16 -> 8 pour CIFAR-10), avec de l'attention à 7x7.
+    """
+
+    def __init__(self, in_channels=1, base_ch=64, ch_mults=(1, 2, 2), num_res_blocks=2,
+                 attn_levels=(2,), num_classes=10, dropout=0.1):
+        super().__init__()
+        emb_dim = base_ch * 4
+        self.num_classes = num_classes
+        self.cond = ConditionEmbedding(base_ch, emb_dim, num_classes)
+        self.conv_in = nn.Conv2d(in_channels, base_ch, 3, padding=1)
+
+        # Chemin descendant : on garde la taille de chaque sortie pour les connexions de saut.
+        self.down = nn.ModuleList()
+        skips = [base_ch]
+        ch = base_ch
+        for level, mult in enumerate(ch_mults):
+            out = base_ch * mult
+            for _ in range(num_res_blocks):
+                self.down.append(ResBlock(ch, out, emb_dim, dropout))
+                ch = out
+                if level in attn_levels:
+                    self.down.append(AttentionBlock(ch))
+                skips.append(ch)
+            if level < len(ch_mults) - 1:
+                self.down.append(Downsample(ch))
+                skips.append(ch)
+
+        self.mid = nn.ModuleList([
+            ResBlock(ch, ch, emb_dim, dropout), AttentionBlock(ch), ResBlock(ch, ch, emb_dim, dropout),
+        ])
+
+        # Chemin montant : chaque bloc résiduel reçoit une connexion de saut concaténée.
+        self.up = nn.ModuleList()
+        for level, mult in reversed(list(enumerate(ch_mults))):
+            out = base_ch * mult
+            for _ in range(num_res_blocks + 1):
+                self.up.append(ResBlock(ch + skips.pop(), out, emb_dim, dropout))
+                ch = out
+                if level in attn_levels:
+                    self.up.append(AttentionBlock(ch))
+            if level > 0:
+                self.up.append(Upsample(ch))
+
+        self.out = nn.Sequential(_norm(ch), nn.SiLU(), nn.Conv2d(ch, in_channels, 3, padding=1))
+        nn.init.zeros_(self.out[-1].weight)  # le modèle prédit un bruit nul au départ
+        nn.init.zeros_(self.out[-1].bias)
+
+    @staticmethod
+    def _apply(block, h, emb):
+        return block(h, emb) if isinstance(block, ResBlock) else block(h)
+
+    def forward(self, x, t, y=None):
+        """x : (B, C, H, W) bruitée, t : (B,) pas de temps, y : (B,) classes ou None (classe vide)."""
+        emb = self.cond(t, y)
+        h = self.conv_in(x)
+        hs = [h]
+        for block in self.down:
+            h = self._apply(block, h, emb)
+            if not isinstance(block, AttentionBlock):
+                hs.append(h)
+            else:
+                hs[-1] = h
+        for block in self.mid:
+            h = self._apply(block, h, emb)
+        for block in self.up:
+            if isinstance(block, ResBlock):
+                h = torch.cat([h, hs.pop()], dim=1)
+            h = self._apply(block, h, emb)
+        return self.out(h)
+
+
+def count_parameters(model):
+    return sum(p.numel() for p in model.parameters() if p.requires_grad)
