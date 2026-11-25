@@ -19,9 +19,10 @@ def make_beta_schedule(kind, timesteps):
 
 
 class GaussianDiffusion:
-    def __init__(self, timesteps=1000, schedule="cosine", device="cpu"):
+    def __init__(self, timesteps=1000, schedule="cosine", device="cpu", image_shape=None):
         self.T = timesteps
         self.device = torch.device(device)
+        self.image_shape = tuple(image_shape) if image_shape else None  # (C, H, W) des images générées
         betas = make_beta_schedule(schedule, timesteps)
         alphas = 1 - betas
         ac = torch.cumprod(alphas, dim=0)  # alpha_barre_t
@@ -33,6 +34,16 @@ class GaussianDiffusion:
         self.alphas_cumprod = f32(ac)
         self.sqrt_ac = f32(ac.sqrt())
         self.sqrt_1m_ac = f32((1 - ac).sqrt())
+
+        # Loi a posteriori q(x_{t-1} | x_t, x0), utilisée pour retirer le bruit pas à pas.
+        ac_prev = torch.cat([torch.ones(1, dtype=ac.dtype), ac[:-1]])
+        post_var = betas * (1 - ac_prev) / (1 - ac)
+        self.sqrt_recip_ac = f32((1 / ac).sqrt())
+        self.sqrt_recipm1_ac = f32((1 / ac - 1).sqrt())
+        self.post_coef_x0 = f32(betas * ac_prev.sqrt() / (1 - ac))
+        self.post_coef_xt = f32((1 - ac_prev) * alphas.sqrt() / (1 - ac))
+        # La variance vaut 0 au premier pas : on la borne pour garder un logarithme fini.
+        self.post_log_var = f32(torch.log(torch.cat([post_var[1:2], post_var[1:]])))
 
     @staticmethod
     def _extract(a, t):
