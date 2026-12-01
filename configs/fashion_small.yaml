@@ -1,0 +1,58 @@
+# Expérience de départ : Fashion-MNIST, 5 classes, 15 000 images, U-Net compact.
+# Pensée pour tenir dans un petit budget (GPU Colab ~10-15 min ; Mac M2 bien plus long).
+experiment: fashion_small
+seed: 42
+
+data:
+  dataset: fashion_mnist
+  root: data/raw
+  classes: [0, 1, 7, 8, 9]   # T-shirt, Pantalon, Basket, Sac, Bottine
+  max_images: 15000
+
+model:
+  base_channels: 32
+  channel_mults: [1, 2, 2]   # 28 -> 14 -> 7
+  num_res_blocks: 1
+  attn_resolutions: [7]
+  dropout: 0.1
+
+diffusion:
+  timesteps: 1000
+  schedule: cosine           # ou "linear"
+
+train:
+  epochs: 15
+  batch_size: 128
+  lr: 2.0e-4
+  weight_decay: 0.0
+  ema_decay: 0.999
+  p_uncond: 0.1              # proportion d'étiquettes « nulles » (guidance sans classifieur)
+  grad_clip: 1.0
+  max_minutes: 30            # budget de temps : l'entraînement s'arrête au-delà
+  num_workers: 0
+  log_every: 50
+  sample_every: 1
+  out_dir: checkpoints/fashion_small
+
+eval:
+  n_per_class: 100
+  n_real_per_class: 400
+  batch_size: 250
+  default_guidance: 2.0
+  samplers:
+    - {method: ddpm, steps: 1000}
+    - {method: ddim, steps: 10,  eta: 0.0}
+    - {method: ddim, steps: 20,  eta: 0.0}
+    - {method: ddim, steps: 50,  eta: 0.0}
+    - {method: ddim, steps: 100, eta: 0.0}
+    - {method: ddim, steps: 10,  eta: 1.0}
+    - {method: ddim, steps: 20,  eta: 1.0}
+    - {method: ddim, steps: 50,  eta: 1.0}
+    - {method: ddim, steps: 100, eta: 1.0}
+    - {method: ddim, steps: 10,  eta: 0.0, spacing: quadratic}
+    - {method: ddim, steps: 20,  eta: 0.0, spacing: quadratic}
+  guidance_sweep:
+    method: ddim
+    steps: 50
+    eta: 0.0
+    scales: [0.0, 1.0, 2.0, 3.0, 5.0]
