@@ -1,0 +1,52 @@
+# Étape 2 : Fashion-MNIST complet (10 classes, 60 000 images), si l'étape 1 tient dans le budget.
+experiment: fashion_full
+seed: 42
+
+data:
+  dataset: fashion_mnist
+  root: data/raw
+  classes: null
+  max_images: null
+
+model:
+  base_channels: 64
+  channel_mults: [1, 2, 2]
+  num_res_blocks: 2
+  attn_resolutions: [7]
+  dropout: 0.1
+
+diffusion:
+  timesteps: 1000
+  schedule: cosine
+
+train:
+  epochs: 30
+  batch_size: 128
+  lr: 2.0e-4
+  ema_decay: 0.9995
+  p_uncond: 0.1
+  grad_clip: 1.0
+  max_minutes: 90
+  num_workers: 2
+  log_every: 100
+  sample_every: 2
+  out_dir: checkpoints/fashion_full
+
+eval:
+  n_per_class: 100
+  n_real_per_class: 400
+  batch_size: 250
+  default_guidance: 2.0
+  samplers:
+    - {method: ddpm, steps: 1000}
+    - {method: ddim, steps: 10,  eta: 0.0}
+    - {method: ddim, steps: 20,  eta: 0.0}
+    - {method: ddim, steps: 50,  eta: 0.0}
+    - {method: ddim, steps: 100, eta: 0.0}
+    - {method: ddim, steps: 20,  eta: 1.0}
+    - {method: ddim, steps: 50,  eta: 1.0}
+  guidance_sweep:
+    method: ddim
+    steps: 50
+    eta: 0.0
+    scales: [0.0, 1.0, 2.0, 3.0, 5.0]
