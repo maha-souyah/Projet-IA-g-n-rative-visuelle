@@ -149,7 +149,7 @@ class UNet(nn.Module):
         nn.init.zeros_(self.out[-1].bias)
 
     @staticmethod
-    def _apply(block, h, emb):
+    def _run_block(block, h, emb):
         return block(h, emb) if isinstance(block, ResBlock) else block(h)
 
     def forward(self, x, t, y=None):
@@ -158,17 +158,17 @@ class UNet(nn.Module):
         h = self.conv_in(x)
         hs = [h]
         for block in self.down:
-            h = self._apply(block, h, emb)
+            h = self._run_block(block, h, emb)
             if not isinstance(block, AttentionBlock):
                 hs.append(h)
             else:
                 hs[-1] = h
         for block in self.mid:
-            h = self._apply(block, h, emb)
+            h = self._run_block(block, h, emb)
         for block in self.up:
             if isinstance(block, ResBlock):
                 h = torch.cat([h, hs.pop()], dim=1)
-            h = self._apply(block, h, emb)
+            h = self._run_block(block, h, emb)
         return self.out(h)
 
 
