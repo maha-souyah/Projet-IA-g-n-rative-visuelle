@@ -35,14 +35,24 @@ from src.utils import get_device, load_config, synchronize, to_unit_range
 
 
 # --------------------------------------------------------------------------- métriques
+def _sqrtm(m):
+    """Racine carrée matricielle, compatible avec les anciennes et les nouvelles versions de SciPy
+    (l'option disp a été supprimée dans les versions récentes)."""
+    try:
+        out = linalg.sqrtm(m, disp=False)
+    except TypeError:
+        out = linalg.sqrtm(m)
+    return out[0] if isinstance(out, tuple) else out
+
+
 def frechet_distance(f1, f2):
     f1, f2 = f1.double().numpy(), f2.double().numpy()
     mu1, mu2 = f1.mean(0), f2.mean(0)
     s1, s2 = np.cov(f1, rowvar=False), np.cov(f2, rowvar=False)
-    covmean, _ = linalg.sqrtm(s1 @ s2, disp=False)
+    covmean = _sqrtm(s1 @ s2)
     if not np.isfinite(covmean).all():
         eps = np.eye(s1.shape[0]) * 1e-6
-        covmean = linalg.sqrtm((s1 + eps) @ (s2 + eps))
+        covmean = _sqrtm((s1 + eps) @ (s2 + eps))
     covmean = covmean.real
     return float(((mu1 - mu2) ** 2).sum() + np.trace(s1 + s2 - 2 * covmean))
 
