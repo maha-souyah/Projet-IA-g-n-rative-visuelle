@@ -13,23 +13,26 @@ Nous ne redistribuons pas les données : `data/download.py` les télécharge dep
 
 ### Logiciels utilisés
 
-| Bibliothèque | Licence |
-|---|---|
-| PyTorch, torchvision | BSD-3 |
-| NumPy, SciPy, pandas | BSD-3 |
-| Matplotlib | licence Matplotlib (de type PSF, permissive) |
-| PyYAML | MIT |
-| Pillow | HPND (permissive) |
-| tqdm | MPL-2.0 / MIT |
-| Gradio (démo) | Apache-2.0 |
+Versions utilisées pour produire les résultats du dépôt (Mac M2, Python 3.12) ; licences relevées dans les métadonnées des paquets installés.
 
-Ces licences sont permissives : elles autorisent l'usage dans un projet académique, à condition de conserver les mentions de droit d'auteur.
+| Bibliothèque | Version | Licence |
+|---|---|---|
+| PyTorch | 2.16.0 | BSD-3 (avec des composants tiers sous Apache-2.0, MIT, BSD-2, etc.) |
+| torchvision | 0.29.2 | BSD-3 |
+| NumPy | 2.5.5 | BSD-3 |
+| SciPy | 1.18.1 | BSD-3 |
+| pandas | 3.1.2 | BSD-3 |
+| Matplotlib | 3.11.2 | licence Matplotlib (de type PSF, permissive) |
+| PyYAML | 6.0.5 | MIT |
+| tqdm | 4.70.2 | MPL-2.0 et MIT |
+| Pillow | 13.0.0 | MIT-CMU (HPND, permissive) |
+| Gradio (démo) | 6.34.0 | Apache-2.0 |
 
-> À vérifier avant le rendu : relire la licence de chaque dépendance dans la version installée, et reprendre ici les références exactes.
+Ces licences sont permissives : elles autorisent l'usage dans un projet académique, à condition de conserver les mentions de droit d'auteur. Aucune de ces bibliothèques n'est redistribuée dans le dépôt : `requirements.txt` les installe depuis leur source.
 
 ### Notre code et nos modèles
 
-Le code du projet est un travail d'étudiants. Le dépôt n'a pas encore de fichier `LICENSE` : l'équipe doit en choisir une (par exemple MIT) ou indiquer que le code est réservé à un usage pédagogique. Les poids du modèle sont entraînés uniquement sur Fashion-MNIST (et CIFAR-10 pour l'extension) ; ils héritent donc des conditions de ces jeux.
+Le code du projet est un travail d'étudiants, publié sous **licence MIT** (fichier `LICENSE` à la racine du dépôt). Les poids du modèle sont entraînés uniquement sur Fashion-MNIST (et CIFAR-10 pour l'extension) ; ils héritent donc des conditions de ces jeux.
 
 ### Méthodes (références à citer)
 
