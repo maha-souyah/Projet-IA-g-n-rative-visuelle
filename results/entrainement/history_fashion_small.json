@@ -1,0 +1,107 @@
+[
+ {
+  "epoch": 1,
+  "step": 117,
+  "loss": 0.4188,
+  "minutes": 0.37,
+  "gpu_mem_mb": null
+ },
+ {
+  "epoch": 2,
+  "step": 234,
+  "loss": 0.11953,
+  "minutes": 0.76,
+  "gpu_mem_mb": null
+ },
+ {
+  "epoch": 3,
+  "step": 351,
+  "loss": 0.10539,
+  "minutes": 1.14,
+  "gpu_mem_mb": null
+ },
+ {
+  "epoch": 4,
+  "step": 468,
+  "loss": 0.0987,
+  "minutes": 1.53,
+  "gpu_mem_mb": null
+ },
+ {
+  "epoch": 5,
+  "step": 585,
+  "loss": 0.09588,
+  "minutes": 1.92,
+  "gpu_mem_mb": null
+ },
+ {
+  "epoch": 6,
+  "step": 702,
+  "loss": 0.09142,
+  "minutes": 2.31,
+  "gpu_mem_mb": null
+ },
+ {
+  "epoch": 7,
+  "step": 819,
+  "loss": 0.08748,
+  "minutes": 2.7,
+  "gpu_mem_mb": null
+ },
+ {
+  "epoch": 8,
+  "step": 936,
+  "loss": 0.08691,
+  "minutes": 3.09,
+  "gpu_mem_mb": null
+ },
+ {
+  "epoch": 9,
+  "step": 1053,
+  "loss": 0.08361,
+  "minutes": 3.47,
+  "gpu_mem_mb": null
+ },
+ {
+  "epoch": 10,
+  "step": 1170,
+  "loss": 0.08343,
+  "minutes": 3.87,
+  "gpu_mem_mb": null
+ },
+ {
+  "epoch": 11,
+  "step": 1287,
+  "loss": 0.08106,
+  "minutes": 4.25,
+  "gpu_mem_mb": null
+ },
+ {
+  "epoch": 12,
+  "step": 1404,
+  "loss": 0.08038,
+  "minutes": 4.64,
+  "gpu_mem_mb": null
+ },
+ {
+  "epoch": 13,
+  "step": 1521,
+  "loss": 0.08253,
+  "minutes": 5.03,
+  "gpu_mem_mb": null
+ },
+ {
+  "epoch": 14,
+  "step": 1638,
+  "loss": 0.07826,
+  "minutes": 5.42,
+  "gpu_mem_mb": null
+ },
+ {
+  "epoch": 15,
+  "step": 1755,
+  "loss": 0.08059,
+  "minutes": 5.8,
+  "gpu_mem_mb": null
+ }
+]
