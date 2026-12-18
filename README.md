@@ -28,9 +28,9 @@ Un modèle de diffusion apprend à retirer progressivement du bruit d'une image.
 | Préparation | Commencer avec 10 000 à 20 000 images et 3 à 5 classes, puis passer au jeu complet si l'entraînement reste dans le budget prévu |
 | À éviter | Les grandes images (128 x 128) et les grands modèles |
 
-## Démo prévue
+## Démo
 
-Une application simple où l'on choisit une classe et un nombre d'étapes, puis qui affiche l'image générée et le temps de génération.
+Application Gradio (`demo/app.py`) : on choisit une classe, une méthode (DDIM ou DDPM), un nombre d'étapes et la guidance ; elle affiche les images générées et le temps de génération. Vidéo de 60 s : [`demo/demo.mp4`](demo/demo.mp4). Lancement : voir [Commandes](#commandes-depuis-la-racine-du-dépôt) et `demo/README.md`.
 
 ## Organisation du dépôt
 
