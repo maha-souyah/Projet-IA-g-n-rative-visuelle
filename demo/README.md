@@ -11,18 +11,15 @@ python demo/app.py --ckpt checkpoints/fashion_small/last.pt
 
 Ouvrir ensuite http://127.0.0.1:7860. Sur Colab, ajouter `--share` pour obtenir un lien public (ou lancer le notebook `notebooks/05_demo.ipynb`).
 
-## Enregistrer la vidéo de la démo
+## Vidéo
 
-Une vidéo courte (30 à 60 secondes) à déposer dans ce dossier, par exemple `demo/demo.mp4`.
+[`demo.mp4`](demo.mp4) (60 s, 0,4 Mo), enregistrée avec le modèle `fashion_small` sur un Mac M2. Scénario, classe « Bottine », 4 images :
 
-- **Windows** : appuyer sur `Windows + G` (Xbox Game Bar) puis sur le bouton d'enregistrement, ou utiliser OBS Studio.
-- **Mac** : `Maj + Cmd + 5`, puis « Enregistrer l'écran ».
+1. DDIM déterministe, 5 étapes : rapide, images grossières.
+2. 20 puis 50 étapes : les images s'améliorent, le temps augmente.
+3. DDPM (1000 pas) : bonnes images, mais beaucoup plus lent.
+4. Guidance 0 puis 5 : sans guidance la classe n'est pas respectée ; avec une forte guidance, elle l'est, mais les images se ressemblent davantage.
 
-Scénario conseillé :
+Les temps affichés dans la vidéo sont plus élevés que ceux du rapport, car l'enregistrement de l'écran utilisait la machine en même temps. Les temps de référence sont dans `results/metrics_fashion_small.csv`.
 
-1. Choisir une classe, DDIM déterministe, 5 étapes : montrer la rapidité et la qualité médiocre.
-2. Passer à 20 puis 50 étapes : montrer l'amélioration et le temps qui augmente.
-3. Comparer avec DDPM (1000 pas) : montrer la lenteur.
-4. Faire varier la guidance (0, 2, 5) : montrer le respect de la classe et la perte de diversité.
-
-Les fichiers vidéo peuvent être lourds : si besoin, les garder courts ou les mettre en lien (Drive) dans le README plutôt que dans le dépôt.
+Pour enregistrer une nouvelle vidéo : `Maj + Cmd + 5` sur Mac, `Windows + G` sur Windows.
