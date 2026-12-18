@@ -63,16 +63,24 @@ def diffusion_loss(model, diffusion, x0, y, p_uncond=0.1):
 
 
 class EMA:
-    """Moyenne exponentielle des poids : une copie lissée du modèle, utilisée pour générer."""
+    """Moyenne exponentielle des poids : une copie lissée du modèle, utilisée pour générer.
+
+    Le taux monte progressivement jusqu'à `decay` : min(decay, (1 + n) / (10 + n)) après n mises à jour.
+    Sans ce démarrage progressif, un entraînement court (≈ 1 800 pas avec decay = 0,999) laisse
+    environ 17 % des poids aléatoires initiaux dans la moyenne, et les images générées sont du bruit.
+    """
 
     def __init__(self, model, decay=0.999):
         self.decay = decay
+        self.num_updates = 0
         self.model = copy.deepcopy(model).eval().requires_grad_(False)
 
     @torch.no_grad()
     def update(self, model):
+        self.num_updates += 1
+        decay = min(self.decay, (1 + self.num_updates) / (10 + self.num_updates))
         for e, p in zip(self.model.parameters(), model.parameters()):
-            e.lerp_(p, 1 - self.decay)
+            e.lerp_(p, 1 - decay)
         for e, b in zip(self.model.buffers(), model.buffers()):
             e.copy_(b)
 
