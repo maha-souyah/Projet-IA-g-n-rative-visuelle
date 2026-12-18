@@ -1,5 +1,8 @@
 # Modèle de diffusion : comprendre la diffusion et accélérer la génération
 
+**Auteurs :** Imane IDRISSI, Maha SOUYAH, Saad ZINE  
+**Encadré par :** Dr. Mohammed El Hassouni
+
 ## Présentation
 
 Ce projet consiste à construire un petit modèle de diffusion capable de générer des images, puis à réduire le nombre d'étapes nécessaires pour produire une image.
