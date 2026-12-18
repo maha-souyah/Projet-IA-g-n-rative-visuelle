@@ -1,0 +1,11 @@
+torch>=2.2
+torchvision>=0.17
+numpy
+scipy
+pandas
+matplotlib
+pyyaml
+tqdm
+pillow
+gradio>=4.0
+jupyter

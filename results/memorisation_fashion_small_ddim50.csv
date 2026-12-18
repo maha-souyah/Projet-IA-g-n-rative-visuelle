@@ -1,0 +1,3 @@
+config,espace,unite,dist_gen,dist_test,ratio,part_proches
+ddim-50-w2,pixels,"écart par pixel, échelle [-1, 1]",0.2917029857635498,0.2531580626964569,1.1522563695907593,0.00800000037997961
+ddim-50-w2,caractéristiques,distance euclidienne,1.361819863319397,1.1557748317718506,1.178274393081665,0.012000000104308128
