@@ -15,7 +15,7 @@ from torch.utils.data import DataLoader
 from src.data import get_dataset, get_info
 from src.diffusion import GaussianDiffusion
 from src.unet import UNet, count_parameters
-from src.utils import get_device, load_config, set_seed
+from src.utils import get_device, load_config, set_seed, to_unit_range
 
 
 def trained_classes(cfg):
@@ -91,6 +91,16 @@ def save_checkpoint(path, model, ema, opt, cfg, epoch, step):
     }, path)
 
 
+@torch.no_grad()
+def save_samples(path, ema_model, diffusion, classes, guidance, n_per_class=8, steps=50, seed=0):
+    """Grille d'images générées (une ligne par classe), pour suivre la qualité au fil des époques."""
+    from torchvision.utils import save_image
+
+    y = torch.tensor(classes, device=diffusion.device).repeat_interleave(n_per_class)
+    x = diffusion.sample(ema_model, len(y), y=y, method="ddim", steps=steps, guidance=guidance, seed=seed)
+    save_image(to_unit_range(x), path, nrow=n_per_class)
+
+
 def train(cfg, device):
     t_cfg, d_cfg = cfg.get("train", {}), cfg["data"]
     seed = cfg.get("seed", 0)
@@ -114,6 +124,10 @@ def train(cfg, device):
     os.makedirs(out_dir, exist_ok=True)
     max_seconds = t_cfg.get("max_minutes", 60) * 60
     epochs = t_cfg.get("epochs", 50)
+    sample_every = t_cfg.get("sample_every", 1)
+    guidance = cfg.get("eval", {}).get("default_guidance", 2.0)
+    classes = trained_classes(cfg)
+    os.makedirs(os.path.join(out_dir, "samples"), exist_ok=True)
     print(f"{len(ds)} images, {count_parameters(model) / 1e6:.2f} M paramètres, appareil : {device}")
 
     if device.type == "cuda":
@@ -146,6 +160,9 @@ def train(cfg, device):
         save_checkpoint(os.path.join(out_dir, "last.pt"), model, ema, opt, cfg, epoch, step)
         with open(os.path.join(out_dir, "history.json"), "w", encoding="utf-8") as f:
             json.dump(history, f, indent=1)
+        if sample_every and (epoch % sample_every == 0 or out_of_time or epoch == epochs):
+            save_samples(os.path.join(out_dir, "samples", f"epoch_{epoch:03d}.png"), ema.model, diffusion,
+                         classes, guidance, seed=seed)
         if out_of_time:
             print(f"Limite de temps atteinte ({t_cfg.get('max_minutes', 60)} min) : arrêt.")
             break
