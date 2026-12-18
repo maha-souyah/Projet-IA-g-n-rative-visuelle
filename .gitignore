@@ -1,0 +1,13 @@
+# Données téléchargées et modèles entraînés (trop lourds pour le dépôt : partagés par Drive)
+data/raw/
+checkpoints/
+*.pt
+
+# Python et notebooks
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+
+# Système
+.DS_Store
