@@ -45,7 +45,7 @@ Application Gradio (`demo/app.py`) : on choisit une classe, une méthode (DDIM o
 | `data/` | Script de téléchargement et fiche des données, sans données lourdes |
 | `results/` | Figures, tableaux et exemples générés |
 | `demo/` | Application simple et courte vidéo |
-| `report/` | Rapport final (`rapport_final.pdf`, 10 pages) et version Markdown (`rapport.md`) |
+| `report/` | Rapport final (`rapport_final.pdf`, 10 pages), version Markdown (`rapport.md`) et présentation (`presentation_diffusion.pptx`, copie PDF) |
 | `docs/` | Licences, fiche du modèle et réflexion éthique |
 
 ## Modèle
@@ -108,4 +108,4 @@ Le modèle entraîné (`last.pt`) n'est pas dans le dépôt : il est partagé pa
 - **Guidance** : w = 0 ignore la classe (précision 15 %) ; w = 3 donne le meilleur FID (3,30) ; au-delà, la précision monte (98 % à w = 5) mais la diversité baisse.
 - **Mémorisation** : les images générées ne sont pas plus proches des images d'entraînement que de vraies images de test : pas de copie.
 
-Tableau complet : `results/metrics_fashion_small.csv` ; figures : `results/figures/` ; exemples : `results/samples/` ; rapport : `report/rapport_final.pdf` (version Markdown : `report/rapport.md`).
+Tableau complet : `results/metrics_fashion_small.csv` ; figures : `results/figures/` ; exemples : `results/samples/` ; rapport : `report/rapport_final.pdf` (version Markdown : `report/rapport.md`) ; présentation : `report/presentation_diffusion.pptx` (copie PDF : `report/presentation_diffusion.pdf`).
