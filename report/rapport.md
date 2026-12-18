@@ -58,16 +58,16 @@ Guidance w = 2, temps mesurés sur Mac M2. Tableau complet : `results/metrics_fa
 | Configuration | ms / image | FID-clf ↓ | Précision ↑ | Diversité |
 |---|---:|---:|---:|---:|
 | Réel (borne haute) | – | 0,25 | 86,6 % | 5,02 |
-| **DDPM, 1000 pas** | 585,9 | **2,00** | 97,2 % | 3,56 |
-| DDIM η=1, 100 pas | 58,8 | 2,35 | 97,8 % | 3,52 |
-| DDIM η=1, 50 pas | 29,8 | 2,81 | 99,0 % | 3,48 |
-| DDIM η=1, 20 pas | 12,2 | 4,33 | 99,0 % | 3,23 |
-| DDIM η=1, 10 pas | 6,2 | 6,01 | 99,8 % | 3,10 |
-| DDIM η=0, 100 pas | 64,8 | 3,55 | 87,4 % | 5,20 |
-| DDIM η=0, 50 pas | 36,0 | 3,80 | 89,6 % | 5,12 |
-| DDIM η=0, 20 pas | 12,5 | 4,90 | 92,8 % | 4,90 |
-| DDIM η=0, 10 pas | 6,1 | 6,86 | 93,8 % | 4,74 |
-| DDIM η=0, 20 pas, quadratique | 11,9 | 5,09 | 92,4 % | 4,86 |
+| **DDPM, 1000 pas** | 561,8 | **2,00** | 97,2 % | 3,56 |
+| DDIM η=1, 100 pas | 61,0 | 2,35 | 97,8 % | 3,52 |
+| DDIM η=1, 50 pas | 32,6 | 2,81 | 99,0 % | 3,48 |
+| DDIM η=1, 20 pas | 12,6 | 4,33 | 99,0 % | 3,23 |
+| DDIM η=1, 10 pas | 6,7 | 6,01 | 99,8 % | 3,10 |
+| DDIM η=0, 100 pas | 63,8 | 3,55 | 87,4 % | 5,20 |
+| DDIM η=0, 50 pas | 30,6 | 3,80 | 89,6 % | 5,12 |
+| DDIM η=0, 20 pas | 11,6 | 4,90 | 92,8 % | 4,90 |
+| DDIM η=0, 10 pas | 5,6 | 6,86 | 93,8 % | 4,74 |
+| DDIM η=0, 20 pas, quadratique | 12,1 | 5,09 | 92,4 % | 4,86 |
 | DDIM η=0, 10 pas, quadratique | 5,9 | 8,37 | 89,8 % | 5,15 |
 | Gaussienne par pixel (borne basse) | – | 80,70 | 16,8 % | 1,67 |
 
@@ -87,7 +87,7 @@ Guidance (DDIM η = 0, 50 pas) :
 
 ### Réponses aux questions
 
-1. **Combien d'étapes faut-il ?** Avec DDIM η = 1, 100 pas donnent un FID de 2,35 contre 2,00 pour DDPM-1000, pour un temps **10 fois plus court** ; 50 pas restent proches (2,81) pour un temps **20 fois plus court**. En dessous de 20 pas, la qualité se dégrade nettement (FID ≈ 6 à 10 pas).
+1. **Combien d'étapes faut-il ?** Avec DDIM η = 1, 100 pas donnent un FID de 2,35 contre 2,00 pour DDPM-1000, pour un temps **9 fois plus court** ; 50 pas restent proches (2,81) pour un temps **17 fois plus court**. En dessous de 20 pas, la qualité se dégrade nettement (FID ≈ 6 à 10 pas).
 2. **η = 0 ou η = 1 ?** η = 1 donne un meilleur FID à tous les nombres de pas et respecte mieux la classe (≈ 99 %). η = 0 produit des images plus variées, mais une partie de cette « diversité » vient d'images moins nettes, d'où un FID moins bon et une précision plus faible.
 3. **Espacement quadratique ?** Il n'aide pas avec notre planning cosinus : FID 8,37 contre 6,86 à 10 pas, et 5,09 contre 4,90 à 20 pas. Le planning cosinus répartit déjà mieux le bruit, et resserrer les pas près de t = 0 en laisse trop peu pour la phase où la forme se construit.
 4. **Quelle guidance ?** Sans guidance de classe (w = 0), le modèle génère des vêtements quelconques (précision 15 %, ≈ hasard sur 5 classes). w = 3 donne le meilleur FID (3,30) avec 95 % de précision. Au-delà (w = 5), la classe est presque toujours respectée (98 %) mais la diversité baisse et le FID remonte : c'est le compromis **respect de la classe / diversité**.
@@ -114,7 +114,7 @@ La mémoire GPU n'est enregistrée que sur CUDA : sur Colab, elle apparaît dans
 
 ## 8. Conclusion et pistes
 
-Un U-Net de 1,1 M de paramètres, entraîné en 6 minutes, suffit à générer des vêtements reconnaissables par classe. DDIM réduit le temps de génération d'un facteur 10 à 20 avec une perte de qualité limitée, et la guidance règle le compromis entre respect de la classe et diversité.
+Un U-Net de 1,1 M de paramètres, entraîné en 6 minutes, suffit à générer des vêtements reconnaissables par classe. DDIM réduit le temps de génération d'un facteur 9 à 17 avec une perte de qualité limitée, et la guidance règle le compromis entre respect de la classe et diversité.
 
 Pistes : passer au jeu complet (`configs/fashion_full.yaml`), puis à CIFAR-10 ; essayer des échantillonneurs plus récents (DPM-Solver), la distillation progressive ou les modèles de cohérence pour descendre sous 10 pas.
 

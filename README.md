@@ -91,15 +91,15 @@ Le modèle entraîné (`last.pt`) n'est pas dans le dépôt : il est partagé pa
 | Configuration | ms / image | FID-clf ↓ | Précision ↑ | Diversité |
 |---|---:|---:|---:|---:|
 | Réel (borne haute) | – | 0,25 | 86,6 % | 5,02 |
-| DDPM, 1000 pas | 585,9 | 2,00 | 97,2 % | 3,56 |
-| DDIM η=1, 100 pas | 58,8 | 2,35 | 97,8 % | 3,52 |
-| DDIM η=1, 50 pas | 29,8 | 2,81 | 99,0 % | 3,48 |
-| DDIM η=0, 50 pas | 36,0 | 3,80 | 89,6 % | 5,12 |
-| DDIM η=1, 10 pas | 6,2 | 6,01 | 99,8 % | 3,10 |
-| DDIM η=0, 10 pas | 6,1 | 6,86 | 93,8 % | 4,74 |
+| DDPM, 1000 pas | 561,8 | 2,00 | 97,2 % | 3,56 |
+| DDIM η=1, 100 pas | 61,0 | 2,35 | 97,8 % | 3,52 |
+| DDIM η=1, 50 pas | 32,6 | 2,81 | 99,0 % | 3,48 |
+| DDIM η=0, 50 pas | 30,6 | 3,80 | 89,6 % | 5,12 |
+| DDIM η=1, 10 pas | 6,7 | 6,01 | 99,8 % | 3,10 |
+| DDIM η=0, 10 pas | 5,6 | 6,86 | 93,8 % | 4,74 |
 | Gaussienne par pixel (borne basse) | – | 80,70 | 16,8 % | 1,67 |
 
-- **Vitesse** : DDIM 100 pas est **10 fois plus rapide** que DDPM pour une qualité proche (FID 2,35 contre 2,00) ; à 50 pas, 20 fois plus rapide (FID 2,81).
+- **Vitesse** : DDIM 100 pas est **9 fois plus rapide** que DDPM pour une qualité proche (FID 2,35 contre 2,00) ; à 50 pas, 17 fois plus rapide (FID 2,81).
 - **η = 1 contre η = 0** : η = 1 donne un meilleur FID et respecte mieux la classe ; η = 0 garde plus de diversité.
 - **Espacement quadratique** : il n'aide pas ici (FID 8,37 contre 6,86 à 10 pas).
 - **Guidance** : w = 0 ignore la classe (précision 15 %) ; w = 3 donne le meilleur FID (3,30) ; au-delà, la précision monte (98 % à w = 5) mais la diversité baisse.
