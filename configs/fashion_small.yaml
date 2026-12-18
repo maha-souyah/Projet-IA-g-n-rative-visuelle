@@ -10,10 +10,10 @@ data:
   max_images: 15000
 
 model:
-  base_channels: 32
-  channel_mults: [1, 2, 2]   # 28 -> 14 -> 7
+  base_ch: 32
+  ch_mults: [1, 2, 2]   # 28 -> 14 -> 7
   num_res_blocks: 1
-  attn_resolutions: [7]
+  attn_levels: [2]           # niveau 2 = 7x7
   dropout: 0.1
 
 diffusion:
@@ -32,7 +32,7 @@ train:
   num_workers: 0
   log_every: 50
   sample_every: 1
-  out_dir: checkpoints/fashion_small
+  out_dir: checkpoints       # modèle écrit dans checkpoints/<experiment>/last.pt
 
 eval:
   n_per_class: 100
